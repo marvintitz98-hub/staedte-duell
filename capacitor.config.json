@@ -1,0 +1,9 @@
+{
+  "appId": "de.staedteduell.app",
+  "appName": "Städte-Duell",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#d7262e"
+  }
+}
