@@ -4,16 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Städte-Duell</title>
-<meta name="claude:search" content="Spielbarer Prototyp eines Tower-Defense-Spiels, in dem man jeden Tag seine Stadt gegen die Wellen einer Rivalenstadt verteidigt. Man baut und verbessert Türme auf einer Graskarte, spielt einen Wertungslauf pro Tag und sieht die eigene Stadt in einer Städteliga. Dazu ein Shop mit Turm-Skins in den Seltenheitsstufen gewöhnlich bis Gold, ein Saison-Pass und Werbeplatzhalter.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Tower-Defense-Spiel, in dem man jeden Tag seine Stadt gegen die Wellen einer Rivalenstadt verteidigt. Man baut und verbessert Türme auf einer Graskarte, spielt einen Wertungslauf pro Tag und sieht die eigene Stadt in einer Städteliga. Dazu ein Shop mit Turm-Skins in den Seltenheitsstufen gewöhnlich bis Gold und ein Saison-Pass als Monatsabo.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f2,#13151a);--card:light-dark(#ffffff,#1d2027);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5b616c,#a3aab7);--line:light-dark(#e1e3e7,#2e323b);--home:#d7262e;--homeInk:#fff;--rival:#1f5fbf;--r-gew:#8d96a1;--r-sel:#2f80ed;--r-epi:#9b51e0;--r-leg:#f2862e;--r-gold:#d4a017}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
 h2{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0 0 6px;font-weight:900}
 h3{margin:0 0 4px;font-size:18px}
 p{margin:0 0 10px}
@@ -151,7 +148,6 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
           <button id="pauseBtn" hidden>Pause</button>
           <button id="nextBtn" class="pri" hidden>Welle jetzt starten</button>
         </div>
-        <p class="tiny">Prototyp: Käufe und Werbung sind simuliert, es wird nichts berechnet. <button class="link" id="resetRanked">Heutigen Wertungslauf zurücksetzen</button></p>
       </aside>
     </div>
   </section>
@@ -164,7 +160,7 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
       <div>
         <h3 id="lTitle">1. Städteliga</h3>
         <div class="scroll"><table class="stack" id="league"><thead><tr><th>Platz</th><th>Stadt</th><th class="n">Punkte</th><th class="n">Tageswertung</th><th class="n">Spieler je 1.000 Einw.</th></tr></thead><tbody></tbody></table></div>
-        <p class="tiny" style="margin-top:8px">Simulierte Daten für den Prototyp. Einwohnerzahlen gerundet (ca.). Dein eigener Wertungslauf fließt in den Schnitt deiner Stadt ein.</p>
+        <p class="tiny" style="margin-top:8px">Ligapunkte gibt es für jeden abgeschlossenen Spieltag: einen Punkt für jede Stadt, die deine Stadt in der Tageswertung schlägt. Einwohnerzahlen gerundet (ca.).</p>
       </div>
       <div class="info">
         <h3>So bleibt es fair für kleine Städte</h3>
@@ -180,6 +176,7 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
     <p class="mute">Skins verändern nur das Aussehen deiner Türme und Schüsse, sie geben keinen Spielvorteil. Je seltener der Skin, desto auffälliger die Effekte.</p>
     <div class="ladder" id="ladder"></div>
     <div id="shopList"></div>
+    <p class="tiny" style="margin-top:24px"><button class="link" data-restore="1">Käufe wiederherstellen</button> · <a class="link" href="#datenschutz">Datenschutz</a></p>
   </section>
 
   <section class="view" id="v-pass" hidden>
@@ -187,17 +184,36 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
       <canvas id="passCv" width="480" height="300" aria-label="Vorschau des exklusiven Stadion-Skins"></canvas>
       <div>
         <h2 style="font-size:clamp(30px,4vw,44px)">Saison-Pass</h2>
-        <p>Für die ganze Saison mit 28 Spieltagen.</p>
+        <p>Monatsabo für alle, die mehr aus dem Training holen wollen.</p>
         <ul>
-          <li><b>Keine Pflichtwerbung</b> beim Training</li>
-          <li><b>Belohnungen ohne Video:</b> Zweite Chance im Training sofort</li>
+          <li><b>Zweite Chance im Training:</b> +5 Leben, wenn deine Stadt fällt</li>
           <li><b>Exklusiver epischer Skin „Stadion“</b>, nur im Pass erhältlich</li>
-          <li><b>Pass-Abzeichen</b> neben deinem Namen in der Städtetabelle</li>
+          <li><b>Pass-Abzeichen</b> bei deiner Stadt in der Städtetabelle</li>
         </ul>
         <div class="price" id="passPrice">4,99 €</div>
-        <p class="tiny" style="color:#cfe3d3">pro Saison, Demo-Kauf im Prototyp</p>
+        <p class="tiny" style="color:#cfe3d3">pro Monat</p>
         <button id="passBtn" class="gold-btn" style="margin-top:10px">Pass holen</button>
+        <p class="tiny" style="color:#cfe3d3;margin-top:14px">Das Abo verlängert sich automatisch um einen Monat, wenn es nicht mindestens 24 Stunden vor Ablauf in den Einstellungen deines Apple-Kontos gekündigt wird. Die Zahlung erfolgt über dein Apple-Konto.
+          <a style="color:#fff" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Nutzungsbedingungen</a> · <a style="color:#fff" href="#datenschutz">Datenschutz</a></p>
+        <p class="tiny"><button class="link" style="color:#cfe3d3" data-restore="1">Käufe wiederherstellen</button> · <button class="link" style="color:#cfe3d3" id="manageSub">Abo verwalten</button></p>
       </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-datenschutz" hidden>
+    <div class="info" style="max-width:760px">
+      <h2>Datenschutz</h2>
+      <p><b>Verantwortlich:</b> wird vor der Veröffentlichung im App Store eingetragen.</p>
+      <h3>Was die App speichert</h3>
+      <p>Deine gewählte Stadt, deine Skins und deine Spielstände bleiben auf deinem Gerät. Es gibt kein Benutzerkonto, und die App fragt weder Namen noch E-Mail-Adresse ab.</p>
+      <h3>Was an unseren Server geht</h3>
+      <p>Nach einem Wertungslauf sendet die App deine Stadt, deine Punktzahl, die erreichte Welle, das Datum und eine zufällige Geräte-Kennung an unseren Server (Supabase, Rechenzentrum in der EU). Die Kennung sorgt nur dafür, dass jeder Lauf einmal pro Tag zählt; sie lässt keinen Rückschluss auf deine Person zu. Andere sehen nur Durchschnittswerte pro Stadt.</p>
+      <h3>Käufe</h3>
+      <p>Käufe und das Abo laufen vollständig über Apple. Wir erhalten keine Zahlungsdaten.</p>
+      <h3>Keine Werbung, kein Tracking</h3>
+      <p>Die App zeigt keine Werbung und nutzt keine Analyse- oder Tracking-Dienste.</p>
+      <h3>Deine Rechte</h3>
+      <p>Du kannst Auskunft und Löschung deiner Wertungsläufe verlangen. Wenn du die App löschst, ist die Geräte-Kennung weg und alte Läufe lassen sich dir nicht mehr zuordnen.</p>
     </div>
   </section>
 </main>
@@ -451,9 +467,10 @@ function end(won){
   g.over=true;g.won=won;
   const gg=g,reached=won?WAVES.length:gg.wave+1;gg.reached=reached;
   if(gg.ranked){
-    profile.ranked={date:today(),score:gg.score,wave:reached,won};
+    profile.ranked={date:today(),city:profile.city,score:gg.score,wave:reached,won,sent:false};
     profile.best=Math.max(profile.best||0,gg.score);save();
     result(gg);
+    submitRun().then(loadStats);
   }else result(gg);
   renderSide();
 }
@@ -594,15 +611,15 @@ function render(){
     else if(p.k==='rect'){c.save();c.translate(p.x,p.y);c.rotate(p.life*12);c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}
     else if(p.k==='star')star(c,p.x,p.y,p.s);
     else if(p.k==='ring'){c.strokeStyle=p.c;c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,p.s*(1.1-a*.6),0,Math.PI*2);c.stroke()}
-    else if(p.k==='txt'){c.font='800 '+p.s+'px Archivo,sans-serif';c.textAlign='center';c.strokeStyle='#000a';c.lineWidth=3;c.strokeText(p.txt,p.x,p.y);c.fillText(p.txt,p.x,p.y)}
+    else if(p.k==='txt'){c.font='800 '+p.s+'px -apple-system,system-ui,sans-serif';c.textAlign='center';c.strokeStyle='#000a';c.lineWidth=3;c.strokeText(p.txt,p.x,p.y);c.fillText(p.txt,p.x,p.y)}
   }
   c.globalAlpha=1;
   if(g.phase==='build'&&!g.over){
     c.fillStyle='#000a';c.fillRect(W/2-120,H/2-28,240,56);c.fillStyle='#fff';c.textAlign='center';
-    c.font='900 20px Archivo,sans-serif';c.fillText('Welle '+(g.wave+1)+' in '+Math.ceil(g.timer)+' s',W/2,H/2-2);
-    c.font='600 13px Archivo,sans-serif';c.fillText('Jetzt Türme bauen und aufrüsten',W/2,H/2+18);
+    c.font='900 20px -apple-system,system-ui,sans-serif';c.fillText('Welle '+(g.wave+1)+' in '+Math.ceil(g.timer)+' s',W/2,H/2-2);
+    c.font='600 13px -apple-system,system-ui,sans-serif';c.fillText('Jetzt Türme bauen und aufrüsten',W/2,H/2+18);
   }
-  if(g.paused){c.fillStyle='#000a';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.textAlign='center';c.font='900 30px Archivo,sans-serif';c.fillText('Pause',W/2,H/2)}
+  if(g.paused){c.fillStyle='#000a';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.textAlign='center';c.font='900 30px -apple-system,system-ui,sans-serif';c.fillText('Pause',W/2,H/2)}
 }
 let hudN=0;
 function hud(){
@@ -678,7 +695,7 @@ cv.addEventListener('pointerdown',ev=>{
 $('#nextBtn').onclick=()=>{if(g&&g.phase==='build')startWave()};
 $('#pauseBtn').onclick=()=>{if(g){g.paused=!g.paused;renderSide()}};
 
-/* ---------- Menü, Werbung, Ergebnis ---------- */
+/* ---------- Menü und Ergebnis ---------- */
 function renderMenu(){
   const m=$('#menu');m.hidden=!!g;if(g)return;
   const d=daily(),h=home(),r=rival(),pr=rankedToday()?profile.ranked:null;
@@ -689,47 +706,30 @@ function renderMenu(){
     ${pr?`<div class="done">Dein Wertungslauf heute: ${fmt(pr.score)} Punkte, Welle ${pr.wave}/12</div>`:''}
     <button id="bRanked" class="pri" ${pr?'disabled':''}>${pr?'Morgen wieder':'Wertungslauf starten'}</button>
     <small>1 Versuch pro Tag, zählt für ${h.n}</small>
-    <button id="bTrain">${adNext()?'Training (mit Werbung)':'Training'}</button>
+    <button id="bTrain">Training</button>
     <small>Übe die heutige Mission, ohne Wertung</small>
   </div>`;
   $('#bRanked').onclick=()=>begin(true);
-  $('#bTrain').onclick=()=>trainAd(()=>begin(false));
+  $('#bTrain').onclick=()=>begin(false);
 }
 function begin(ranked){
   g=newGame(ranked);sel=null;closeModal();drawBG();renderMenu();renderSide();$('#city').disabled=true;
 }
 const modal=$('#modal'),box=$('#box');
-let adTimer=null;
 function openModal(html,cls){box.className='box'+(cls?' '+cls:'');box.innerHTML=html;modal.hidden=false;const f=box.querySelector('button:not([disabled])');if(f)f.focus()}
-function closeModal(){modal.hidden=true;clearInterval(adTimer)}
-/* Pflichtwerbung nur bei jedem 3. Training (3., 6., 9. …), nie beim Wertungslauf */
-const adNext=()=>!profile.pass&&((profile.trainN||0)+1)%3===0;
-function trainAd(cb){const ad=adNext();profile.trainN=(profile.trainN||0)+1;save();if(ad)showAd(15,false,cb);else cb()}
-function rewardAd(cb,cancel){if(profile.pass)return cb();showAd(10,true,cb,cancel)}
-function showAd(secs,reward,cb,cancel){
-  let left=secs;
-  openModal(`<b>${reward?'Belohnungsvideo':'Werbung'}</b>
-    <div class="adfake">Platzhalter für ein Werbevideo</div>
-    <div class="adbar"><i id="adFill"></i></div>
-    <p class="tiny" style="color:#c9ced8">In der fertigen App läuft hier ein echtes Video, zum Beispiel über Google AdMob. Mit dem Saison-Pass entfällt die Pflichtwerbung.</p>
-    <div class="row"><button id="adGo" class="pri" disabled>Noch ${left} s</button>${reward?'<button id="adNo">Abbrechen</button>':'<button id="adPass">Pass ansehen</button>'}</div>`,'ad');
-  const go=$('#adGo'),fill=$('#adFill');
-  adTimer=setInterval(()=>{left--;fill.style.width=((secs-left)/secs*100)+'%';
-    if(left<=0){clearInterval(adTimer);go.disabled=false;go.textContent=reward?'Belohnung holen':'Weiter';go.focus()}else go.textContent='Noch '+left+' s'},1000);
-  go.onclick=()=>{closeModal();cb()};
-  if(reward)$('#adNo').onclick=()=>{closeModal();if(cancel)cancel()};
-  else $('#adPass').onclick=()=>{closeModal();if(!g){location.hash='#pass'}};
-}
+function closeModal(){modal.hidden=true}
+function notice(title,text){openModal(`<h2>${title}</h2><p>${text}</p><div class="row"><button id="nOk" class="pri">OK</button></div>`);$('#nOk').onclick=closeModal}
 function result(gg){
   const h=home(),r=rival(),st=dayStats(profile.city);
   const share=`Städte-Duell: Ich habe ${gg.won?'alle 12 Wellen überlebt':'Welle '+gg.reached+'/12 erreicht'} und ${fmt(gg.score)} Punkte für ${h.n} geholt. Hilf uns gegen ${r.n}!`;
   const canRevive=!gg.ranked&&!gg.won&&!gg.revived;
+  const cmp=st.n>0?` Der Schnitt deiner Stadt liegt heute bei ${fmt(st.avg)} Punkten, du liegst ${gg.score>=st.avg?'<b>darüber</b> und ziehst ihn hoch':'darunter'}.`:'';
   openModal(`<h2>${gg.won?h.n+' hält stand!':h.n+' ist gefallen'}</h2>
     <div class="big">${fmt(gg.score)}</div>
     <p>Punkte · ${gg.won?'alle 12 Wellen überstanden':'bis Welle '+gg.reached+' von 12'} · ${gg.kills} Gegner besiegt</p>
-    ${gg.ranked?`<p>Dein Lauf zählt für <b>${h.n}</b>. Der Schnitt deiner Stadt liegt heute bei ${fmt(st.avg)} Punkten, du liegst ${gg.score>=st.avg?'<b>darüber</b> und ziehst ihn hoch':'darunter'}.</p>`:'<p class="mute">Trainingslauf, zählt nicht für die Wertung.</p>'}
+    ${gg.ranked?`<p>Dein Lauf zählt für <b>${h.n}</b>.${cmp}</p>`:'<p class="mute">Trainingslauf, zählt nicht für die Wertung.</p>'}
     <div class="row">
-      ${canRevive?'<button id="rRev" class="gold-btn">Zweite Chance: +5 Leben'+(profile.pass?'':' (Video)')+'</button>':''}
+      ${canRevive?(profile.pass?'<button id="rRev" class="gold-btn">Zweite Chance: +5 Leben</button>':'<button id="rRev" class="gold-btn">Zweite Chance mit dem Pass</button>'):''}
       <button id="rShare" class="pri">Ergebnis teilen</button>
       ${gg.ranked?'<button id="rTab">Zur Städtetabelle</button>':'<button id="rAgain">Nochmal trainieren</button>'}
       <button id="rClose">Schließen</button>
@@ -739,36 +739,131 @@ function result(gg){
   $('#rClose').onclick=fin;
   $('#rShare').onclick=()=>{navigator.clipboard.writeText(share).then(()=>{$('#rMsg').textContent='Text kopiert, jetzt in WhatsApp oder Instagram einfügen.'},()=>{$('#rMsg').textContent=share})};
   if(gg.ranked)$('#rTab').onclick=()=>{fin();location.hash='#tabelle'};
-  else $('#rAgain').onclick=()=>{fin();trainAd(()=>begin(false))};
-  if(canRevive)$('#rRev').onclick=()=>{closeModal();rewardAd(()=>{gg.over=false;gg.revived=true;gg.lives=5;renderSide()},()=>result(gg))};
+  else $('#rAgain').onclick=()=>{fin();begin(false)};
+  if(canRevive)$('#rRev').onclick=()=>{
+    if(profile.pass){closeModal();gg.over=false;gg.revived=true;gg.lives=5;renderSide()}
+    else{fin();location.hash='#pass'}
+  };
 }
-modal.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.classList.contains('ad')&&!box.querySelector('#rClose'))closeModal()});
+modal.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.querySelector('#rClose'))closeModal()});
+
+/* ---------- Server (Supabase) ---------- */
+/* Projekt-URL und öffentlicher anon-Schlüssel aus Supabase > Project Settings > API.
+   Der anon-Schlüssel ist für Apps gedacht und darf im Code stehen; die Datenbank schützt sich über Regeln (supabase/schema.sql). */
+const SB={url:'',key:''};
+const online=()=>!!(SB.url&&SB.key);
+async function sb(path,body,prefer){
+  const r=await fetch(SB.url+'/rest/v1/'+path,{method:'POST',
+    headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},prefer?{Prefer:prefer}:{}),
+    body:JSON.stringify(body)});
+  if(r.status===409)return null;
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.status===200?r.json():null;
+}
+function deviceId(){
+  if(!profile.device){profile.device=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));save()}
+  return profile.device;
+}
+const dateOf=n=>new Date(n*864e5).toISOString().slice(0,10);
+async function submitRun(){
+  const pr=profile.ranked;
+  if(!online()||!pr||pr.sent||pr.date!==today())return;
+  try{await sb('runs',{day:pr.date,city:pr.city||profile.city,score:pr.score,wave:pr.wave,device:deviceId()},'return=minimal');pr.sent=true;save()}catch(e){}
+}
+let stats={day:null,season:null,err:false,loading:false};
+async function loadStats(){
+  if(!online()){renderTable();return}
+  stats.loading=true;renderTable();
+  try{
+    const di=dayNum(),from=dateOf(di-di%28);
+    const day=await sb('rpc/day_stats',{d:today()});
+    const season=await sb('rpc/season_table',{from_day:from,to_day:today()});
+    stats={day:day||[],season:season||[],err:false,loading:false};
+  }catch(e){stats.err=true;stats.loading=false}
+  renderTable();
+}
 
 /* ---------- Tabelle ---------- */
 function dayStats(id){
-  const c=CITIES[id],r=rng(hash(today()+id));
-  let n=Math.round(c.pop*4*(.6+r()*.8)),avg=15000+r()*9000;
-  const pr=profile.ranked;
-  if(pr&&pr.date===today()&&id===profile.city){avg=(avg*n+pr.score)/(n+1);n++}
-  const per=n/c.pop;
-  return{avg,n,per,score:avg*(1+Math.min(per,8)*.025)};
+  const c=CITIES[id],row=(stats.day||[]).find(x=>x.city===id);
+  const n=row?Number(row.players):0,avg=row?Number(row.avg_score):0,per=n/c.pop;
+  return{avg,n,per,score:n?avg*(1+Math.min(per,8)*.025):0};
 }
 function renderTable(){
-  const di=dayNum(),md=di%28+1,r=rng(hash('liga'+Math.floor(di/28)));
-  const ids=Object.keys(CITIES),str={};ids.forEach(id=>str[id]=r());
-  const rows=ids.map(id=>({id,pts:0}));
-  for(let d=0;d<md;d++)rows.forEach(row=>{const x=r(),p=.35+.3*str[row.id];row.pts+=x<p?3:x<p+.25?1:0});
-  rows.forEach(row=>Object.assign(row,dayStats(row.id)));
-  rows.sort((a,b)=>b.pts-a.pts||b.score-a.score);
+  const di=dayNum(),md=di%28+1,h=home(),rv=rival();
   $('#lTitle').textContent='1. Städteliga · Spieltag '+md+' von 28';
-  $('#league tbody').innerHTML=rows.map((row,i)=>`<tr class="${row.id===profile.city?'me':''}"><td>${i+1}${i===0?'<span class="badge">Meisterplatz</span>':i>=rows.length-2?'<span class="badge">Abstieg</span>':''}</td><td>${CITIES[row.id].n}${row.id===profile.city&&profile.pass?'<span class="badge">Pass</span>':''}</td><td class="n">${row.pts}</td><td class="n">${fmt(row.score)}</td><td class="n">${row.per.toLocaleString('de-DE',{maximumFractionDigits:1})}</td></tr>`).join('');
-  const h=home(),rv=rival(),a=dayStats(profile.city),b=dayStats(h.rival),share=a.score/(a.score+b.score)*100;
   $('#tSub').textContent=h.n+' gegen '+rv.n+', Stand heute. Die Wertung endet um Mitternacht.';
-  const side=(c,s,al)=>`<div class="side"><b style="font-size:20px">${c.n}</b><span class="big" style="color:${c.c};font-size:clamp(30px,5vw,44px)">${fmt(s.score)}</span><span class="tiny">Ø ${fmt(s.avg)} Punkte · ${fmt(s.n)} Spieler</span></div>`;
+  if(!online()||stats.err||!stats.day){
+    const why=!online()?'Die Städtetabelle ist in dieser Version noch nicht mit dem Server verbunden.':stats.err?'Die Städtetabelle ist gerade nicht erreichbar. Prüfe deine Internetverbindung.':'Städtetabelle wird geladen …';
+    const pr=rankedToday()?profile.ranked:null;
+    $('#duel').innerHTML=`<p style="grid-column:1/-1;margin:0">${why}${pr?` Dein heutiger Wertungslauf: <b>${fmt(pr.score)} Punkte</b>.`:''}</p>${stats.err&&online()?'<button id="tRetry" style="grid-column:1/-1;justify-self:start">Erneut laden</button>':''}`;
+    $('#league tbody').innerHTML='';
+    const rb=$('#tRetry');if(rb)rb.onclick=loadStats;
+    return;
+  }
+  const pts={};(stats.season||[]).forEach(x=>pts[x.city]=Number(x.points));
+  const rows=Object.keys(CITIES).map(id=>Object.assign({id,pts:pts[id]||0},dayStats(id)));
+  rows.sort((a,b)=>b.pts-a.pts||b.score-a.score);
+  $('#league tbody').innerHTML=rows.map((row,i)=>`<tr class="${row.id===profile.city?'me':''}"><td>${i+1}${i===0?'<span class="badge">Meisterplatz</span>':i>=rows.length-2?'<span class="badge">Abstieg</span>':''}</td><td>${CITIES[row.id].n}${row.id===profile.city&&profile.pass?'<span class="badge">Pass</span>':''}</td><td class="n">${row.pts}</td><td class="n">${row.n?fmt(row.score):'–'}</td><td class="n">${row.per.toLocaleString('de-DE',{maximumFractionDigits:2})}</td></tr>`).join('');
+  const a=dayStats(profile.city),b=dayStats(h.rival);
+  const side=(c,s)=>`<div class="side"><b style="font-size:20px">${c.n}</b><span class="big" style="color:${c.c};font-size:clamp(30px,5vw,44px)">${s.n?fmt(s.score):'–'}</span><span class="tiny">${s.n?'Ø '+fmt(s.avg)+' Punkte · ':''}${fmt(s.n)} Spieler</span></div>`;
+  let line,share=50;
+  if(!a.n&&!b.n)line='Heute hat noch niemand gespielt. Hol die ersten Punkte für '+h.n+'!';
+  else{share=a.score/(a.score+b.score)*100;line=(a.score>=b.score?h.n+' führt':rv.n+' führt')+' mit '+Math.abs(share*2-100).toFixed(1)+' Prozentpunkten Vorsprung.'}
   $('#duel').innerHTML=side(h,a)+'<div class="vsx">gegen</div>'+side(rv,b)+
     `<div class="split"><i style="width:${share}%;background:${h.c}"></i><i style="flex:1;background:${rv.c}"></i></div>
-     <p style="grid-column:1/-1;margin:0;font-weight:700">${a.score>=b.score?h.n+' führt':rv.n+' führt'} mit ${Math.abs(share*2-100).toFixed(1)} Prozentpunkten Vorsprung.${rankedToday()?' Dein Lauf ist eingerechnet.':' Dein Wertungslauf fehlt noch.'}</p>`;
+     <p style="grid-column:1/-1;margin:0;font-weight:700">${line}${rankedToday()?' Dein Lauf ist eingerechnet.':' Dein Wertungslauf fehlt noch.'}</p>`;
 }
+
+/* ---------- Käufe über den App Store ---------- */
+const PID=id=>'de.staedteduell.skin.'+id;
+const PASS_ID='de.staedteduell.pass.monat';
+const CAP=window.Capacitor;
+const IAP=CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()&&CAP.registerPlugin?CAP.registerPlugin('NativePurchases'):null;
+const prices={};
+const priceOf=s=>prices[PID(s.id)]||eur(s.p);
+async function iapInit(){
+  if(!IAP)return;
+  try{
+    const a=await IAP.getProducts({productIdentifiers:SKINS.filter(s=>s.p).map(s=>PID(s.id)),productType:'inapp'});
+    a.products.forEach(p=>prices[p.identifier]=p.priceString);
+    const b=await IAP.getProducts({productIdentifiers:[PASS_ID],productType:'subs'});
+    b.products.forEach(p=>prices[p.identifier]=p.priceString);
+  }catch(e){}
+  try{await syncOwned()}catch(e){}
+  renderShop();renderPass();
+}
+async function syncOwned(){
+  const {purchases}=await IAP.getPurchases({onlyCurrentEntitlements:true});
+  const ids=new Set(purchases.filter(p=>!p.revocationDate&&p.isActive!==false).map(p=>p.productIdentifier));
+  profile.owned=['standard',...SKINS.filter(s=>s.p&&ids.has(PID(s.id))).map(s=>s.id)];
+  profile.pass=ids.has(PASS_ID);
+  if(profile.pass)profile.owned.push('stadion');
+  if(!profile.owned.includes(profile.equip))profile.equip='standard';
+  save();makeBuild();
+}
+const cancelled=e=>/cancel|abgebrochen/i.test(String(e&&(e.message||e.code)||e));
+async function buy(id){
+  if(!IAP)return notice('Nur in der App','Skins kannst du in der iPhone-App von Städte-Duell kaufen.');
+  try{
+    await IAP.purchaseProduct({productIdentifier:PID(id),productType:'inapp',quantity:1});
+    await syncOwned();if(profile.owned.includes(id))profile.equip=id;save();renderShop();makeBuild();
+  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+}
+async function buyPass(){
+  if(!IAP)return notice('Nur in der App','Den Saison-Pass gibt es in der iPhone-App von Städte-Duell.');
+  try{
+    await IAP.purchaseProduct({productIdentifier:PASS_ID,productType:'subs',quantity:1});
+    await syncOwned();renderPass();renderShop();renderMenu();renderTable();
+  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+}
+async function restore(){
+  if(!IAP)return notice('Nur in der App','Käufe lassen sich in der iPhone-App wiederherstellen.');
+  try{await IAP.restorePurchases();await syncOwned();renderShop();renderPass();notice('Käufe wiederhergestellt','Deine Skins und dein Pass sind wieder da.')}
+  catch(e){notice('Wiederherstellen fehlgeschlagen','Bitte prüfe deine Internetverbindung und versuche es erneut.')}
+}
+document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=restore);
+$('#manageSub').onclick=()=>{if(IAP)IAP.manageSubscriptions().catch(()=>{});else notice('Nur in der App','Dein Abo verwaltest du in der iPhone-App oder in den Einstellungen deines Apple-Kontos.')};
 
 /* ---------- Shop und Pass ---------- */
 function renderShop(){
@@ -777,7 +872,7 @@ function renderShop(){
   $('#shopList').innerHTML=order.map(k=>`<div class="rgroup"><h3><span style="color:${RAR[k].c}">${RAR[k].n}</span></h3><div class="cards">${SKINS.filter(s=>s.r===k).map(s=>{
     const own=profile.owned.includes(s.id),eq=profile.equip===s.id;
     const btn=eq?'<button disabled>Ausgerüstet</button>':own?`<button data-eq="${s.id}">Ausrüsten</button>`:s.pass?'<button data-pass="1">Im Saison-Pass</button>':`<button class="${k==='gold'?'gold-btn':'pri'}" data-buy="${s.id}">Kaufen</button>`;
-    return`<div class="card ${k}"><canvas width="240" height="240" data-sk="${s.id}"></canvas><span class="rl">${RAR[k].n}</span><span class="nm">${s.n}</span><span class="pr">${s.p===0?'Gratis':s.p?eur(s.p):'Pass'}</span>${btn}</div>`}).join('')}</div></div>`).join('');
+    return`<div class="card ${k}"><canvas width="240" height="240" data-sk="${s.id}"></canvas><span class="rl">${RAR[k].n}</span><span class="nm">${s.n}</span><span class="pr">${s.p===0?'Gratis':s.p?priceOf(s):'Pass'}</span>${btn}</div>`}).join('')}</div></div>`).join('');
   document.querySelectorAll('[data-sk]').forEach(c=>drawPreview(c,c.dataset.sk));
   document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{profile.equip=b.dataset.eq;save();renderShop();makeBuild()});
   document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{location.hash='#pass'});
@@ -791,32 +886,17 @@ function drawPreview(cvs,id){
     for(let i=0;i<14;i++){c.fillStyle=f[i%f.length];const x=78+Math.random()*34,y=14+Math.random()*34;if(sk.fx==='confetti')c.fillRect(x,y,4,2.5);else if(sk.fx==='fire'||sk.fx==='glow'){c.beginPath();c.arc(x,y,1.5+Math.random()*2,0,Math.PI*2);c.fill()}else star(c,x,y,2+Math.random()*3)}
     Math.random=save}
 }
-function buy(id){
-  const s=SKINS.find(k=>k.id===id);
-  const cv2=`<canvas id="buyCv" width="240" height="240" style="width:120px;justify-self:center"></canvas>`;
-  openModal(`${cv2}<span style="color:${RAR[s.r].c};font-weight:900">${RAR[s.r].n}</span><h2>${s.n}</h2><div class="big" style="font-size:40px">${eur(s.p)}</div>
-    <p class="tiny">Demo-Kauf: Im Prototyp wird nichts berechnet. In der fertigen App läuft die Zahlung über Google Play bzw. den App Store.</p>
-    <div class="row"><button id="bYes" class="${s.r==='gold'?'gold-btn':'pri'}">Kaufen (Demo)</button><button id="bNo">Abbrechen</button></div>`);
-  drawPreview($('#buyCv'),id);
-  $('#bNo').onclick=closeModal;
-  $('#bYes').onclick=()=>{if(!profile.owned.includes(id))profile.owned.push(id);profile.equip=id;save();closeModal();renderShop();makeBuild()};
-}
 function renderPass(){
   const c=$('#passCv').getContext('2d'),sk=skinOf('stadion');
   $('#passCv').width=960;$('#passCv').height=600;c.setTransform(2,0,0,2,0,0);
   c.fillStyle='#2f7d34';c.fillRect(0,0,480,300);c.fillStyle='#348a3a';for(let x=0;x<480;x+=60)c.fillRect(x,0,30,300);
   c.strokeStyle='#ffffffb0';c.lineWidth=3;c.strokeRect(20,20,440,260);c.beginPath();c.moveTo(240,20);c.lineTo(240,280);c.stroke();c.beginPath();c.arc(240,150,46,0,Math.PI*2);c.stroke();
   ['kanone','frost','moerser','blitz'].forEach((t,i)=>drawTower(c,90+i*100,150,74,t,2,sk,-.5,1+i,0));
+  const p=prices[PASS_ID]||'4,99 €';$('#passPrice').textContent=p;
   const b=$('#passBtn');
-  if(profile.pass){b.textContent='Pass aktiv';b.disabled=true}else{b.textContent='Pass holen · 4,99 €';b.disabled=false}
+  if(profile.pass){b.textContent='Pass aktiv';b.disabled=true}else{b.textContent='Pass holen · '+p+' im Monat';b.disabled=false}
 }
-$('#passBtn').onclick=()=>{
-  openModal(`<h2>Saison-Pass</h2><div class="big" style="font-size:40px">4,99 €</div><p>Keine Pflichtwerbung, Belohnungen ohne Video und der exklusive epische Skin „Stadion“.</p>
-    <p class="tiny">Demo-Kauf: Im Prototyp wird nichts berechnet.</p><div class="row"><button id="pYes" class="gold-btn">Pass kaufen (Demo)</button><button id="pNo">Abbrechen</button></div>`);
-  $('#pNo').onclick=closeModal;
-  $('#pYes').onclick=()=>{profile.pass=true;if(!profile.owned.includes('stadion'))profile.owned.push('stadion');save();closeModal();renderPass();renderShop();renderMenu();renderTable()};
-};
-$('#resetRanked').onclick=()=>{profile.ranked=null;save();renderMenu();renderTable()};
+$('#passBtn').onclick=buyPass;
 
 /* ---------- Stadt und Navigation ---------- */
 function applyCity(){
@@ -827,7 +907,7 @@ function applyCity(){
 }
 $('#city').innerHTML=Object.entries(CITIES).map(([id,c])=>`<option value="${id}">${c.n}</option>`).join('');
 $('#city').onchange=e=>{profile.city=e.target.value;save();applyCity()};
-const VIEWS=['spielen','tabelle','shop','pass'];
+const VIEWS=['spielen','tabelle','shop','pass','datenschutz'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'spielen';
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
@@ -844,6 +924,8 @@ function start(data){
   if(!CITIES[profile.city])profile.city='koeln';
   $('#city').value=profile.city;
   applyCity();renderPass();route();
+  submitRun().then(loadStats);iapInit();
+  addEventListener('focus',()=>{if(online()&&!g)loadStats()});
   requestAnimationFrame(loop);
 }
 const hot=window.claude&&window.claude.hot;
