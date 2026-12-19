@@ -1,7 +1,6 @@
 # Baut Städte-Duell auf einem Cloud-Mac und lädt es zu TestFlight hoch.
 # Vorher in Codemagic einrichten (siehe ANLEITUNG-TESTFLIGHT.md):
 #   1. App-Store-Connect-API-Schlüssel unter Team settings > Integrations, Name: "StaedteDuell ASC"
-#   2. APP_STORE_APPLE_ID unten durch die Apple-ID der App aus App Store Connect ersetzen
 workflows:
   ios-testflight:
     name: Städte-Duell zu TestFlight
@@ -14,7 +13,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: de.staedteduell.app
       vars:
-        APP_STORE_APPLE_ID: 0000000000   # <- ersetzen (App Store Connect > App > App-Informationen > Apple-ID)
+        APP_STORE_APPLE_ID: 6849644606   # App Store Connect: „Städte-Duell: Stadt vs. Stadt“
       node: latest
       xcode: latest
     scripts:

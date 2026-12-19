@@ -4,6 +4,10 @@ Du arbeitest unter Windows, iPhone-Apps lassen sich aber nur auf einem Mac bauen
 Darum baut ein **Cloud-Mac bei Codemagic** die App und lädt sie automatisch zu TestFlight hoch.
 Das Projekt ist dafür fertig eingerichtet. Du brauchst nur die Konten, Schritt für Schritt:
 
+> **Stand:** Schritte 1, 2 und 4 sind erledigt. Die App heißt in App Store Connect
+> „Städte-Duell: Stadt vs. Stadt“ (Apple-ID 6849644606, Bundle-ID de.staedteduell.app),
+> der Code liegt auf GitHub. Weiter geht es mit Schritt 3.
+
 ## 1. Apple-Entwicklerkonto (einmalig, 99 $/Jahr)
 1. Auf https://developer.apple.com/programs/ mit deiner Apple-ID anmelden und als Einzelperson beitreten.
 2. Die Freischaltung dauert meist einige Stunden bis zwei Tage.
