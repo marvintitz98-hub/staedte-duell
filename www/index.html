@@ -750,7 +750,7 @@ modal.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.querySelector('#r
 /* ---------- Server (Supabase) ---------- */
 /* Projekt-URL und öffentlicher anon-Schlüssel aus Supabase > Project Settings > API.
    Der anon-Schlüssel ist für Apps gedacht und darf im Code stehen; die Datenbank schützt sich über Regeln (supabase/schema.sql). */
-const SB={url:'',key:''};
+const SB={url:'https://hdrbktdmzbxxgxfcmxvy.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkcmJrdGRtemJ4eGd4ZmNteHZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDkxODEsImV4cCI6MjExMzI4NTE4MX0.x8OTxIvwutS24UT7zny-fSRQ01hwolBIE5RddK3oYVA'};
 const online=()=>!!(SB.url&&SB.key);
 async function sb(path,body,prefer){
   const r=await fetch(SB.url+'/rest/v1/'+path,{method:'POST',
