@@ -779,7 +779,7 @@ async function loadStats(){
     const day=await sb('rpc/day_stats',{d:today()});
     const season=await sb('rpc/season_table',{from_day:from,to_day:today()});
     stats={day:day||[],season:season||[],err:false,loading:false};
-  }catch(e){stats.err=true;stats.loading=false}
+  }catch(e){stats.err=true;stats.loading=false;stats.web=e instanceof TypeError&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
   renderTable();
 }
 
@@ -794,9 +794,9 @@ function renderTable(){
   $('#lTitle').textContent='1. Städteliga · Spieltag '+md+' von 28';
   $('#tSub').textContent=h.n+' gegen '+rv.n+', Stand heute. Die Wertung endet um Mitternacht.';
   if(!online()||stats.err||!stats.day){
-    const why=!online()?'Die Städtetabelle ist in dieser Version noch nicht mit dem Server verbunden.':stats.err?'Die Städtetabelle ist gerade nicht erreichbar. Prüfe deine Internetverbindung.':'Städtetabelle wird geladen …';
+    const why=!online()?'Die Städtetabelle ist in dieser Version noch nicht mit dem Server verbunden.':stats.err&&stats.web?'Die Live-Städtetabelle gibt es in der App. Hier im Browser kannst du trainieren und den Wertungslauf spielen, er zählt aber nicht für deine Stadt.':stats.err?'Die Städtetabelle ist gerade nicht erreichbar. Prüfe deine Internetverbindung.':'Städtetabelle wird geladen …';
     const pr=rankedToday()?profile.ranked:null;
-    $('#duel').innerHTML=`<p style="grid-column:1/-1;margin:0">${why}${pr?` Dein heutiger Wertungslauf: <b>${fmt(pr.score)} Punkte</b>.`:''}</p>${stats.err&&online()?'<button id="tRetry" style="grid-column:1/-1;justify-self:start">Erneut laden</button>':''}`;
+    $('#duel').innerHTML=`<p style="grid-column:1/-1;margin:0">${why}${pr?` Dein heutiger Wertungslauf: <b>${fmt(pr.score)} Punkte</b>.`:''}</p>${stats.err&&!stats.web&&online()?'<button id="tRetry" style="grid-column:1/-1;justify-self:start">Erneut laden</button>':''}`;
     $('#league tbody').innerHTML='';
     const rb=$('#tRetry');if(rb)rb.onclick=loadStats;
     return;
