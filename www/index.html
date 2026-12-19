@@ -84,6 +84,8 @@ th{font-size:13px;color:var(--mute);font-weight:700}
 td.n,th.n{text-align:right}
 tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:800}
 .badge{font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--line)}
+.scroll{overflow-x:auto}.narrow{display:none}
+@media(max-width:600px){nav a{padding:10px 8px;font-size:14px}#league th,#league td{padding:9px 6px;font-size:14px}#league th:nth-child(5),#league td:nth-child(5){display:none}#league .badge{display:block;margin:3px 0 0;width:max-content;font-size:11px}.wide{display:none}.narrow{display:inline}}
 .info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .ladder{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:12px 0 22px}
 .ladder div{flex:1 1 90px;border-radius:12px 12px 4px 4px;padding:8px 10px;color:#fff;font-weight:800;font-size:14px;display:flex;flex-direction:column;justify-content:end}
@@ -159,7 +161,7 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
     <div class="grid2">
       <div>
         <h3 id="lTitle">1. Städteliga</h3>
-        <div class="scroll"><table class="stack" id="league"><thead><tr><th>Platz</th><th>Stadt</th><th class="n">Punkte</th><th class="n">Tageswertung</th><th class="n">Spieler je 1.000 Einw.</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll"><table class="stack" id="league"><thead><tr><th>Platz</th><th>Stadt</th><th class="n">Punkte</th><th class="n"><span class="wide">Tageswertung</span><span class="narrow">Heute</span></th><th class="n">Spieler je 1.000 Einw.</th></tr></thead><tbody></tbody></table></div>
         <p class="tiny" style="margin-top:8px">Ligapunkte gibt es für jeden abgeschlossenen Spieltag: einen Punkt für jede Stadt, die deine Stadt in der Tageswertung schlägt. Einwohnerzahlen gerundet (ca.).</p>
       </div>
       <div class="info">
@@ -809,7 +811,7 @@ function renderTable(){
   const side=(c,s)=>`<div class="side"><b style="font-size:20px">${c.n}</b><span class="big" style="color:${c.c};font-size:clamp(30px,5vw,44px)">${s.n?fmt(s.score):'–'}</span><span class="tiny">${s.n?'Ø '+fmt(s.avg)+' Punkte · ':''}${fmt(s.n)} Spieler</span></div>`;
   let line,share=50;
   if(!a.n&&!b.n)line='Heute hat noch niemand gespielt. Hol die ersten Punkte für '+h.n+'!';
-  else{share=a.score/(a.score+b.score)*100;line=(a.score>=b.score?h.n+' führt':rv.n+' führt')+' mit '+Math.abs(share*2-100).toFixed(1)+' Prozentpunkten Vorsprung.'}
+  else{share=a.score/(a.score+b.score)*100;line=(a.score>=b.score?h.n+' führt':rv.n+' führt')+' mit '+Math.abs(share*2-100).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' Prozentpunkten Vorsprung.'}
   $('#duel').innerHTML=side(h,a)+'<div class="vsx">gegen</div>'+side(rv,b)+
     `<div class="split"><i style="width:${share}%;background:${h.c}"></i><i style="flex:1;background:${rv.c}"></i></div>
      <p style="grid-column:1/-1;margin:0;font-weight:700">${line}${rankedToday()?' Dein Lauf ist eingerechnet.':' Dein Wertungslauf fehlt noch.'}</p>`;
