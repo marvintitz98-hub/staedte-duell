@@ -21,7 +21,7 @@ workflows:
         bundle_identifier: de.staedteduell.app
       vars:
         APP_STORE_APPLE_ID: 6849644606   # App Store Connect: „Städte-Duell: Stadt vs. Stadt“
-      node: 22
+      node: 24
       xcode: latest
     scripts:
       - name: Abhängigkeiten installieren
