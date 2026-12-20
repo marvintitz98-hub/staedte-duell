@@ -160,6 +160,9 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
 .chest summary{cursor:pointer;color:var(--mute);font-weight:700}
 .inv{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .inv button{display:flex;gap:8px;align-items:center}
+.bannerbox{display:grid;gap:12px;margin-bottom:28px;background:var(--card);border:3px solid #e0a91c;border-radius:18px;padding:14px}
+#bannerCv{width:100%;max-width:720px;aspect-ratio:6/1;border-radius:10px;display:block}
+.bannerbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
 .pack{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;text-align:center}
 .pack .gm{font-size:26px;font-weight:900}
@@ -242,6 +245,12 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
   </section>
 
   <section class="view" id="v-shop" hidden>
+    <div class="bannerbox">
+      <div><h2>Stadt-Banner</h2>
+      <p class="mute">Ein festliches Banner mit dem Wahrzeichen deiner Stadt, zwei Stadtschilden und ihrem Namen. Es ersetzt im Kampf die Silhouette unter dem Spielfeld. Gilt für jede Stadt, die du wählst. Rein optisch, kein Spielvorteil.</p></div>
+      <canvas id="bannerCv" width="960" height="160" aria-label="Vorschau des Stadt-Banners"></canvas>
+      <div class="bannerbtns" id="bannerBtns"></div>
+    </div>
     <h2>Turm-Skins</h2>
     <p class="mute">Skins verändern nur das Aussehen deiner Türme und Schüsse, sie geben keinen Spielvorteil. Je seltener der Skin, desto auffälliger die Effekte.</p>
     <div class="ladder" id="ladder"></div>
@@ -506,7 +515,7 @@ function lum(hex){const n=parseInt(hex.slice(1),16);const f=v=>{v/=255;return v<
 
 /* ---------- Profil ---------- */
 const DEF={city:'koeln',owned:['standard'],equip:'standard',pass:false,ranked:null,best:0,
-  gems:0,won:[],jer:['heim'],jv:'heim',xp:0,season:0,token:false,prestige:0,cf:0,cp:0,chests:{sel:0,epi:0,leg:0,gold:0},daily:null,sound:true,bossW:null,endl:null};
+  gems:0,won:[],jer:['heim'],jv:'heim',xp:0,season:0,token:false,prestige:0,cf:0,cp:0,chests:{sel:0,epi:0,leg:0,gold:0},daily:null,sound:true,bossW:null,endl:null,banner:false,bannerOn:true};
 let profile=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(profile))}catch(e){}}
@@ -908,18 +917,62 @@ function drawBG(){
   poly();c.strokeStyle='#d8bb7e';c.lineWidth=T*.74;c.stroke();
   poly();c.setLineDash([3,11]);c.strokeStyle='#bf9f62';c.lineWidth=3;c.stroke();c.setLineDash([]);
   const cy=14*T;
+  if(bannerOn())drawBanner(c,profile.city,0,cy,W,H-cy);else{
   const sky=c.createLinearGradient(0,cy,0,H);sky.addColorStop(0,'#ffd59a');sky.addColorStop(1,'#ff8f6b');c.fillStyle=sky;c.fillRect(0,cy,W,H-cy);
   const br=rng(hash(h.n));
   c.fillStyle=shade(h.c,.45);for(let x=-10;x<W;){const w=18+br()*26,hh=22+br()*34;c.fillRect(x,H-hh-8,w,hh+8);x+=w+2}
   landmark(c,h.lm,W*.8,H-8,Math.min(62,88/(LMH[h.lm]||1.2)),shade(h.c,-.5),shade(h.c,.3));
   c.fillStyle=shade(h.c,-.2);for(let x=-6;x<W;){const w=16+br()*22,hh=12+br()*24;if(Math.abs(x+w/2-W*.8)>36){c.fillRect(x,H-hh-6,w,hh+6);
     c.fillStyle='#ffe9a8';for(let wy=H-hh;wy<H-10;wy+=8)for(let wx=x+3;wx<x+w-4;wx+=7)if(br()>.45)c.fillRect(wx,wy,3,4);c.fillStyle=shade(h.c,-.2)}x+=w+3}
-  c.fillStyle='#2b2d33';c.fillRect(0,H-6,W,6);
+  c.fillStyle='#2b2d33';c.fillRect(0,H-6,W,6);}
   c.fillStyle='#8d8478';c.fillRect(0,cy-4,W,10);c.fillStyle='#a89f92';for(let x=0;x<W;x+=16)c.fillRect(x,cy-10,9,7);
   const end=path.pts[path.pts.length-1];
   c.fillStyle='#5e564b';c.beginPath();c.moveTo(end.x-24,cy+8);c.lineTo(end.x-24,cy-14);c.lineTo(end.x+24,cy-14);c.lineTo(end.x+24,cy+8);c.fill();
   c.fillStyle='#2a1f16';c.beginPath();c.moveTo(end.x-14,cy+8);c.lineTo(end.x-14,cy-2);c.arc(end.x,cy-2,14,Math.PI,0);c.lineTo(end.x+14,cy+8);c.fill();
   c.fillStyle=h.c;c.fillRect(end.x-2,cy-34,3,22);c.beginPath();c.moveTo(end.x+1,cy-34);c.lineTo(end.x+18,cy-29);c.lineTo(end.x+1,cy-24);c.fill();
+}
+/* ---------- Stadt-Banner (Kauf): festliches Banner im unteren Streifen ---------- */
+const bannerOn=()=>!!(profile&&profile.banner&&profile.bannerOn!==false);
+function shield(c,x,y,w,h,a,b,lm){
+  const sp=()=>{c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x+w/2,y);c.lineTo(x+w/2,y+h*.55);c.quadraticCurveTo(x+w/2,y+h*.88,x,y+h);c.quadraticCurveTo(x-w/2,y+h*.88,x-w/2,y+h*.55);c.closePath()};
+  c.save();c.shadowColor='#0008';c.shadowBlur=6;c.shadowOffsetY=2;sp();c.fillStyle='#b8860b';c.fill();c.restore();
+  c.save();sp();c.clip();c.fillStyle=a;c.fillRect(x-w/2,y,w,h);c.fillStyle=b;c.fillRect(x,y,w/2,h);
+  const gl=c.createLinearGradient(x-w/2,y,x+w/2,y+h);gl.addColorStop(0,'#ffffff55');gl.addColorStop(.45,'#ffffff00');gl.addColorStop(1,'#00000040');c.fillStyle=gl;c.fillRect(x-w/2,y,w,h);
+  c.shadowColor='#0009';c.shadowBlur=3;landmark(c,lm,x,y+h*.8,Math.min(w*.5,h*.55/(LMH[lm]||1.2)),'#fff6d6');c.restore();
+  sp();const rim=c.createLinearGradient(x,y,x,y+h);rim.addColorStop(0,'#fff1a8');rim.addColorStop(.5,'#e0a91c');rim.addColorStop(1,'#8a5a00');c.strokeStyle=rim;c.lineWidth=2.6;c.stroke();
+}
+function drawBanner(c,id,x0,y0,w,h){
+  const C=CITIES[id],J=JER[id],a=J.base,b=J.sec===a?'#ffffff':J.sec,cx=x0+w/2;
+  c.save();c.beginPath();c.rect(x0,y0,w,h);c.clip();
+  const bg=c.createLinearGradient(0,y0,0,y0+h);bg.addColorStop(0,shade(C.c,-.55));bg.addColorStop(.5,shade(C.c,-.15));bg.addColorStop(1,shade(C.c,-.6));c.fillStyle=bg;c.fillRect(x0,y0,w,h);
+  c.globalAlpha=.10;c.fillStyle=b;for(let i=-h;i<w;i+=14){c.beginPath();c.moveTo(x0+i,y0+h);c.lineTo(x0+i+h,y0);c.lineTo(x0+i+h+5,y0);c.lineTo(x0+i+5,y0+h);c.fill()}c.globalAlpha=1;
+  const ry=y0+h*.62;c.save();c.translate(cx,ry);for(let i=0;i<24;i++){c.rotate(Math.PI/12);c.fillStyle=i%2?'#ffffff12':'#ffe08a22';c.beginPath();c.moveTo(0,0);c.lineTo(w,-w*.11);c.lineTo(w,w*.11);c.fill()}c.restore();
+  const halo=c.createRadialGradient(cx,ry,2,cx,ry,h*.9);halo.addColorStop(0,'#fff3c0cc');halo.addColorStop(.5,'#ffd56a44');halo.addColorStop(1,'#ffd56a00');c.fillStyle=halo;c.fillRect(x0,y0,w,h);
+  for(const s of[-1,1]){const px=s<0?x0:x0+w-34;c.fillStyle=a;c.fillRect(px,y0,34,h);c.fillStyle=b;for(let i=0;i<3;i++)c.fillRect(px+4+i*11,y0,5,h);
+    const sh=c.createLinearGradient(px,0,px+34,0);sh.addColorStop(0,s<0?'#00000055':'#00000000');sh.addColorStop(1,s<0?'#00000000':'#00000055');c.fillStyle=sh;c.fillRect(px,y0,34,h)}
+  const sz=Math.min(40,(h-30)/(LMH[C.lm]||1.2)),lb=y0+h-20;
+  const lg=c.createLinearGradient(cx-sz*.6,lb-sz*1.6,cx+sz*.6,lb);lg.addColorStop(0,'#fff6c2');lg.addColorStop(.45,'#ffd24a');lg.addColorStop(1,'#b97a06');
+  c.save();c.shadowColor='#000c';c.shadowBlur=10;c.shadowOffsetY=3;landmark(c,C.lm,cx,lb,sz,lg,'#7a4d00');c.restore();
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35;landmark(c,C.lm,cx-1,lb,sz*.98,'#fff3b0');c.restore();
+  const sw=Math.min(84,h*.95);shield(c,x0+34+sw*.55,y0+12,sw*.62,h-22,a,b,C.lm);shield(c,x0+w-34-sw*.55,y0+12,sw*.62,h-22,b,a,C.lm);
+  const tw=Math.min(w*.44,190),th=17,ty=y0+h-th-4;
+  c.fillStyle=shade('#b3202a',-.35);for(const s of[-1,1]){const ex=cx+s*tw/2;c.beginPath();c.moveTo(ex,ty+4);c.lineTo(ex+s*22,ty+4);c.lineTo(ex+s*15,ty+th/2+4);c.lineTo(ex+s*22,ty+th+4);c.lineTo(ex,ty+th+4);c.fill()}
+  const rg=c.createLinearGradient(0,ty,0,ty+th);rg.addColorStop(0,'#e0453a');rg.addColorStop(1,'#a3191f');c.fillStyle=rg;c.beginPath();c.roundRect(cx-tw/2,ty,tw,th,3);c.fill();
+  c.strokeStyle='#ffd76a';c.lineWidth=1.4;c.stroke();
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='900 12px -apple-system,system-ui,sans-serif';c.shadowColor='#0008';c.shadowBlur=2;
+  c.fillText(C.n.toUpperCase().split('').join('\u200a'),cx,ty+th/2+.5);c.shadowBlur=0;c.textBaseline='alphabetic';
+  const by=y0+9;c.strokeStyle='#3a2a1a';c.lineWidth=1;c.beginPath();c.moveTo(x0,by);for(let x=x0;x<=x0+w;x+=24)c.quadraticCurveTo(x+12,by+5,x+24,by);c.stroke();
+  for(let x=x0,i=0;x<x0+w;x+=24,i++){c.fillStyle=i%3===2?'#ffd76a':i%2?b:a;c.beginPath();c.moveTo(x+5,by+2.5);c.lineTo(x+19,by+2.5);c.lineTo(x+12,by+13);c.fill()}
+  const gt=c.createLinearGradient(0,y0+h-5,0,y0+h);gt.addColorStop(0,'#ffe9a0');gt.addColorStop(1,'#a8770a');c.fillStyle=gt;c.fillRect(x0,y0+h-5,w,5);
+  c.restore();
+}
+function bannerFx(c,t){
+  const y0=14*T,h=H-y0,x=((t*.18)%1.6-.3)*W;
+  c.save();c.beginPath();c.rect(0,y0+8,W,h-8);c.clip();c.globalCompositeOperation='lighter';
+  const g2=c.createLinearGradient(x-50,0,x+50,0);g2.addColorStop(0,'#ffffff00');g2.addColorStop(.5,'#ffffff2a');g2.addColorStop(1,'#ffffff00');c.fillStyle=g2;
+  c.beginPath();c.moveTo(x-40,y0+h);c.lineTo(x+10,y0);c.lineTo(x+60,y0);c.lineTo(x+10,y0+h);c.fill();
+  for(let i=0;i<6;i++){const p=(t*.7+i*.37)%1,sx=W/2+Math.sin(i*2.3)*W*.17,sy=y0+h*.55-p*h*.4,s=2.4*Math.sin(p*Math.PI);c.fillStyle='#fff6c8';star(c,sx,sy,s+.5)}
+  c.restore();
 }
 function star(c,x,y,s){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?s*.35:s;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.fill()}
 function crown(c,x,y,s){c.fillStyle='#ffd700';c.beginPath();c.moveTo(x-s,y);c.lineTo(x-s,y-s*.9);c.lineTo(x-s*.5,y-s*.4);c.lineTo(x,y-s*1.1);c.lineTo(x+s*.5,y-s*.4);c.lineTo(x+s,y-s*.9);c.lineTo(x+s,y);c.fill();c.strokeStyle='#a07800';c.lineWidth=1;c.stroke()}
@@ -1169,6 +1222,7 @@ function drawEnemy(c,e,t,J){
 function render(){
   const c=ctx,t=performance.now()/1000;
   c.setTransform(DPR,0,0,DPR,0,0);c.drawImage(bg,0,0,W,H);
+  if(bannerOn())bannerFx(c,t);
   if(!g)return;
   const sk=skinOf(),J=myJ(),RJ=rivalJ();
   if(sel&&sel.k==='tile'){c.fillStyle='#ffffff55';c.fillRect(sel.x*T+2,sel.y*T+2,T-4,T-4);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(sel.x*T+2,sel.y*T+2,T-4,T-4)}
@@ -1488,6 +1542,7 @@ function renderTable(){
 const PID=id=>'de.staedteduell.skin.'+id;
 const PASS_ID='de.staedteduell.pass.monat';
 const GID=id=>'de.staedteduell.juwelen.'+id;
+const BANNER_ID='de.staedteduell.banner.stadt';
 const CAP=window.Capacitor;
 const IAP=CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()&&CAP.registerPlugin?CAP.registerPlugin('NativePurchases'):null;
 const prices={};
@@ -1498,6 +1553,8 @@ async function iapInit(){
     const a=await IAP.getProducts({productIdentifiers:SKINS.filter(s=>s.p).map(s=>PID(s.id)),productType:'inapp'});
     a.products.forEach(p=>prices[p.identifier]=p.priceString);
     const b=await IAP.getProducts({productIdentifiers:[PASS_ID],productType:'subs'});
+    const bn=await IAP.getProducts({productIdentifiers:[BANNER_ID],productType:'inapp'});
+    bn.products.forEach(p=>prices[p.identifier]=p.priceString);
     b.products.forEach(p=>prices[p.identifier]=p.priceString);
     const c=await IAP.getProducts({productIdentifiers:GEMS.map(p=>GID(p.id)),productType:'inapp'});
     c.products.forEach(p=>prices[p.identifier]=p.priceString);
@@ -1510,9 +1567,10 @@ async function syncOwned(){
   const ids=new Set(purchases.filter(p=>!p.revocationDate&&p.isActive!==false).map(p=>p.productIdentifier));
   profile.owned=['standard',...SKINS.filter(s=>s.p&&ids.has(PID(s.id))).map(s=>s.id)];
   profile.pass=ids.has(PASS_ID);
+  profile.banner=ids.has(BANNER_ID);
   if(profile.pass)profile.owned.push('stadion');
   if(!owns(profile.equip))profile.equip='standard';
-  save();makeBuild();if(profile.pass)claim();
+  save();makeBuild();drawBG();if(profile.pass)claim();
 }
 const cancelled=e=>/cancel|abgebrochen/i.test(String(e&&(e.message||e.code)||e));
 async function buy(id){
@@ -1520,6 +1578,13 @@ async function buy(id){
   try{
     await IAP.purchaseProduct({productIdentifier:PID(id),productType:'inapp',quantity:1});
     await syncOwned();if(profile.owned.includes(id))profile.equip=id;save();renderShop();makeBuild();
+  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+}
+async function buyBanner(){
+  if(!IAP)return notice('Nur in der App','Das Stadt-Banner kannst du in der iPhone-App von Städte-Duell kaufen.');
+  try{
+    await IAP.purchaseProduct({productIdentifier:BANNER_ID,productType:'inapp',quantity:1});
+    await syncOwned();profile.bannerOn=true;save();drawBG();renderShop();if(profile.banner){toast('Stadt-Banner freigeschaltet');snd('ding')}
   }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
 }
 async function buyPass(){
@@ -1531,7 +1596,7 @@ async function buyPass(){
 }
 async function restore(){
   if(!IAP)return notice('Nur in der App','Käufe lassen sich in der iPhone-App wiederherstellen.');
-  try{await IAP.restorePurchases();await syncOwned();renderShop();renderPass();notice('Käufe wiederhergestellt','Deine Skins und dein Pass sind wieder da.')}
+  try{await IAP.restorePurchases();await syncOwned();renderShop();renderPass();notice('Käufe wiederhergestellt','Deine Skins, dein Stadt-Banner und dein Pass sind wieder da.')}
   catch(e){notice('Wiederherstellen fehlgeschlagen','Bitte prüfe deine Internetverbindung und versuche es erneut.')}
 }
 async function buyGems(id){
@@ -1547,6 +1612,9 @@ $('#manageSub').onclick=()=>{if(IAP)IAP.manageSubscriptions().catch(()=>{});else
 
 /* ---------- Shop und Pass ---------- */
 function renderShop(){
+  {const cv=$('#bannerCv'),bc=cv.getContext('2d');bc.setTransform(2,0,0,2,0,0);drawBanner(bc,profile.city,0,0,480,80);
+   $('#bannerBtns').innerHTML=profile.banner?`<label class="tiny"><input type="checkbox" id="bannerTgl"${profile.bannerOn!==false?' checked':''}> Banner im Spiel anzeigen</label>`:`<button class="gold-btn" id="bannerBuy">Kaufen · ${prices[BANNER_ID]||eur(2.99)}</button><span class="tiny">Einmalkauf, gilt für alle Städte</span>`;
+   const bb=$('#bannerBuy');if(bb)bb.onclick=buyBanner;const tg=$('#bannerTgl');if(tg)tg.onchange=()=>{profile.bannerOn=tg.checked;save();drawBG()}}
   const order=['gew','sel','epi','leg','gold'];
   $('#ladder').innerHTML=order.map((k,i)=>{const ps=SKINS.filter(s=>s.r===k&&s.p).map(s=>s.p);return`<div style="background:${RAR[k].c};min-height:${50+i*22}px">${RAR[k].n}<small>${ps.length?'ab '+eur(Math.min(...ps)):''}</small></div>`}).join('');
   $('#shopList').innerHTML=order.map(k=>`<div class="rgroup"><h3><span style="color:${RAR[k].c}">${RAR[k].n}</span></h3><div class="cards">${SKINS.filter(s=>s.r===k).map(s=>{
@@ -1887,7 +1955,7 @@ function start(data){
   addEventListener('focus',()=>{if(online()&&!g)loadStats()});
   requestAnimationFrame(loop);
 }
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()))window.__sd={get g(){return g},get p(){return profile},save,renderKisten,renderSeason,renderHeader,addXP,openChest,update,begin,BOSSES,drawTower,drawFig,jersey,skinOf,drawChest,TOWERS,JER,presEmblem};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()))window.__sd={get g(){return g},get p(){return profile},save,renderKisten,renderSeason,renderHeader,addXP,openChest,update,begin,BOSSES,drawTower,drawFig,jersey,skinOf,drawChest,TOWERS,JER,presEmblem,drawBG,drawBanner,renderShop,CITIES};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({profile}));
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
