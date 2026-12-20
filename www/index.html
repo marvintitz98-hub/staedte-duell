@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Städte-Duell</title>
 <meta name="claude:search" content="Tower-Defense-Spiel, in dem man jeden Tag seine Stadt gegen die Wellen einer Rivalenstadt verteidigt. Man baut und verbessert Türme auf einer Graskarte, spielt einen Wertungslauf pro Tag und sieht die eigene Stadt in einer Städteliga. Dazu ein Shop mit Turm-Skins in den Seltenheitsstufen gewöhnlich bis Gold und ein Saison-Pass als Monatsabo.">
 <style>
@@ -37,6 +37,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,16px,env(safe-area-inset-
 #play{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){#play{grid-template-columns:minmax(0,1fr)}}
 .board{position:relative;border-radius:18px;overflow:hidden;background:#3d6b2c;box-shadow:0 0 0 6px var(--card),0 14px 34px #0005;max-width:500px;width:100%;margin:6px auto 0}
+*{touch-action:manipulation}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #cv{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
 .hud{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;padding:8px;flex-wrap:wrap;pointer-events:none}
 .hud span{background:#000000b0;color:#fff;border-radius:8px;padding:3px 10px;font-weight:800;font-size:14px}
@@ -307,7 +308,7 @@ tr.me td{background:color-mix(in srgb,var(--home) 14%,transparent);font-weight:8
       <p><b>Verantwortlich:</b> Marvin Titz, Mittelweg 2, 35687 Dillenburg, <a href="mailto:marvintitz689@gmail.com">marvintitz689@gmail.com</a></p>
       <p>Ausführliche Fassung: <a href="https://marvintitz98-hub.github.io/staedte-duell/datenschutz.html" target="_blank" rel="noopener">marvintitz98-hub.github.io/staedte-duell/datenschutz.html</a></p>
       <h3>Was die App speichert</h3>
-      <p>Deine gewählte Stadt, deine Skins, Trikots, Juwelen, Kisten, dein Level und deine Spielstände bleiben auf deinem Gerät. Es gibt kein Benutzerkonto, und die App fragt weder Namen noch E-Mail-Adresse ab.</p>
+      <p>Deine gewählte Stadt, deine Skins, Trikots, Juwelen, Kisten, dein Level und deine Spielstände bleiben auf deinem Gerät. Eine Sicherung davon liegt im Schlüsselbund deines iPhones, damit dein Spielstand auch nach dem Löschen und Neuinstallieren der App erhalten bleibt. Es gibt kein Benutzerkonto, und die App fragt weder Namen noch E-Mail-Adresse ab.</p>
       <h3>Was an unseren Server geht</h3>
       <p>Nach einem Wertungslauf sendet die App deine Stadt, deine Punktzahl, die erreichte Welle, das Datum und eine zufällige Geräte-Kennung an unseren Server (Supabase, Rechenzentrum in der EU). Die Kennung sorgt nur dafür, dass jeder Lauf einmal pro Tag zählt; sie lässt keinen Rückschluss auf deine Person zu. Andere sehen nur Durchschnittswerte pro Stadt.</p>
       <h3>Käufe</h3>
@@ -416,12 +417,12 @@ const JV=[
 ];
 const RORD=['gew','sel','epi','leg','gold'];
 const CHESTS=[
-  {id:'sel',n:'Seltene Kiste',cost:200,odds:{gew:55,sel:35,epi:9,leg:1,gold:0},min:'sel',gems:[20,40]},
-  {id:'epi',n:'Epische Kiste',cost:800,odds:{gew:15,sel:45,epi:32,leg:7,gold:1},min:'epi',gems:[60,120]},
-  {id:'leg',n:'Legendäre Kiste',cost:1500,odds:{gew:0,sel:25,epi:45,leg:25,gold:5},min:'leg',gems:[150,250]},
-  {id:'gold',n:'Goldkiste',cost:2000,odds:{gew:0,sel:0,epi:40,leg:40,gold:20},min:'gold',gems:[250,400]}
+  {id:'sel',n:'Seltene Kiste',cost:300,odds:{gew:75,sel:25,epi:0,leg:0,gold:0},min:'sel',gems:[10,25]},
+  {id:'epi',n:'Epische Kiste',cost:1200,odds:{gew:45,sel:40,epi:13,leg:2,gold:0},min:'epi',gems:[30,60]},
+  {id:'leg',n:'Legendäre Kiste',cost:2400,odds:{gew:15,sel:45,epi:32,leg:7,gold:1},min:'leg',gems:[80,150]},
+  {id:'gold',n:'Goldkiste',cost:3600,odds:{gew:0,sel:30,epi:45,leg:20,gold:5},min:'gold',gems:[150,250]}
 ];
-const DUPE={gew:20,sel:50,epi:120,leg:300,gold:600};
+const DUPE={gew:10,sel:25,epi:60,leg:150,gold:300};
 const GEMS=[{id:'100',n:100,p:.99},{id:'550',n:550,p:4.99,b:'+10 % Bonus'},{id:'1200',n:1200,p:9.99,b:'+20 % Bonus'},{id:'2600',n:2600,p:19.99,b:'+30 % Bonus'}];
 const PRES=[{n:'Ohne Prestige',c:'#8d96a1'},{n:'Bronze',c:'#cd7f32'},{n:'Silber',c:'#c0c7d1'},{n:'Gold',c:'#ffd34d'},{n:'Diamant',c:'#7fdcff'}];
 const weekNo=()=>Math.floor((dayNum()-S0)/7),boss=()=>BOSSES[((weekNo()%4)+4)%4],bossDays=()=>7-(((dayNum()-S0)%7)+7)%7;
@@ -518,7 +519,18 @@ const DEF={city:'koeln',owned:['standard'],equip:'standard',pass:false,ranked:nu
   gems:0,won:[],jer:['heim'],jv:'heim',xp:0,season:0,token:false,prestige:0,cf:0,cp:0,chests:{sel:0,epi:0,leg:0,gold:0},daily:null,sound:true,bossW:null,endl:null,banner:false,bannerOn:true};
 let profile=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(profile))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(profile))}catch(e){}kcQueue()}
+/* Sicherung im iOS-Schlüsselbund: bleibt beim Löschen und Neuinstallieren der App erhalten */
+let KC=null,kcT=0;
+function kcSave(){clearTimeout(kcT);kcT=0;if(KC&&profile)KC.saveAccount({data:{v:1,t:Date.now(),p:JSON.stringify(profile)}}).catch(()=>{})}
+function kcQueue(){if(KC&&!kcT)kcT=setTimeout(kcSave,1500)}
+function fixProfile(p){
+  p=Object.assign({},DEF,p||{});
+  if(!CITIES[p.city])p.city='koeln';
+  p.chests=Object.assign({sel:0,epi:0,leg:0,gold:0},p.chests);p.won=[...(p.won||[])];p.jer=[...(p.jer||['heim'])];p.owned=[...(p.owned||['standard'])];
+  if(!JV.some(v=>v.id===p.jv)||!p.jer.includes(p.jv))p.jv='heim';
+  return p;
+}
 const home=()=>CITIES[profile.city];
 const rival=()=>CITIES[home().rival];
 const owns=id=>profile.owned.includes(id)||profile.won.includes(id);
@@ -1010,6 +1022,7 @@ function gem(c,x,y,r,col){
   c.fillStyle=shade(col,-.4);c.beginPath();c.moveTo(x+r,y);c.lineTo(x,y+r*.35);c.lineTo(x,y+r*1.5);c.fill();
 }
 function glowDot(c,x,y,r,col,a){
+  if(!(r>0))return;
   const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,col+'00');
   c.globalAlpha=a==null?1:a;c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.globalAlpha=1;
 }
@@ -1944,16 +1957,29 @@ addEventListener('hashchange',route);
 let last=performance.now();
 function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;update(dt);stepFx(dt);render();hud();if(!$('#v-kisten').hidden&&ov.el.hidden)drawChestPreviews(now/1000);requestAnimationFrame(loop)}
 function start(data){
-  profile=Object.assign({},DEF,load()||{},(data&&data.profile)||{});
-  if(!CITIES[profile.city])profile.city='koeln';
-  profile.chests=Object.assign({sel:0,epi:0,leg:0,gold:0},profile.chests);profile.won=[...(profile.won||[])];profile.jer=[...(profile.jer||['heim'])];profile.owned=[...(profile.owned||['standard'])];
-  if(!JV.some(v=>v.id===profile.jv)||!profile.jer.includes(profile.jv))profile.jv='heim';
+  const local=load();
+  profile=fixProfile(Object.assign({},local||{},(data&&data.profile)||{}));
   seasonCheck();renderHeader();renderTasks();
   $('#city').value=profile.city;
   applyCity();renderPass();route();
   submitRun().then(loadStats);iapInit();
   addEventListener('focus',()=>{if(online()&&!g)loadStats()});
   requestAnimationFrame(loop);
+  kcInit(!local);
+}
+async function kcInit(fresh){
+  if(!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()&&CAP.registerPlugin))return;
+  try{KC=CAP.registerPlugin('CapacitorPersistentAccount')}catch(e){return}
+  addEventListener('visibilitychange',()=>{if(document.hidden)kcSave()});
+  addEventListener('pagehide',kcSave);
+  let back=null;
+  try{const r=await KC.readAccount();back=r&&r.data&&r.data.p?JSON.parse(r.data.p):null}catch(e){}
+  if(fresh&&back&&!g){
+    profile=fixProfile(back);try{localStorage.setItem(KEY,JSON.stringify(profile))}catch(e){}
+    seasonCheck();renderHeader();renderTasks();$('#city').value=profile.city;applyCity();renderPass();route();
+    try{await syncOwned()}catch(e){}renderShop();renderKisten();
+    toast('Spielstand wiederhergestellt · 💎 '+fmt(profile.gems));
+  }else kcSave();
 }
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()))window.__sd={get g(){return g},get p(){return profile},save,renderKisten,renderSeason,renderHeader,addXP,openChest,update,begin,BOSSES,drawTower,drawFig,jersey,skinOf,drawChest,TOWERS,JER,presEmblem,drawBG,drawBanner,renderShop,CITIES};
 const hot=window.claude&&window.claude.hot;
