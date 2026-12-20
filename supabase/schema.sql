@@ -7,7 +7,9 @@ create table if not exists public.cities (
 );
 insert into public.cities (id, pop) values
   ('koeln',1084),('duesseldorf',631),('dortmund',595),('gelsenkirchen',263),
-  ('muenchen',1510),('nuernberg',526),('hamburg',1892),('bremen',577)
+  ('muenchen',1510),('nuernberg',526),('hamburg',1892),('bremen',577),
+  ('berlin',3755),('frankfurt',773),('stuttgart',633),('leipzig',616),('essen',584),('dresden',566),
+  ('hannover',548),('duisburg',503),('bochum',364),('wuppertal',359),('bonn',336)
 on conflict (id) do update set pop = excluded.pop;
 
 create table if not exists public.runs (
