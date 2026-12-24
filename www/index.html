@@ -1585,27 +1585,28 @@ async function syncOwned(){
   if(!owns(profile.equip))profile.equip='standard';
   save();makeBuild();drawBG();if(profile.pass)claim();
 }
+const buyFail=e=>{const m=String(e&&(e.message||e.errorMessage||e.code)||e||'').slice(0,160).replace(/[<>&]/g,'');notice('Kauf nicht abgeschlossen','Bitte versuche es gleich noch einmal.'+(m?' (Grund: '+m+')':''))};
 const cancelled=e=>/cancel|abgebrochen/i.test(String(e&&(e.message||e.code)||e));
 async function buy(id){
   if(!IAP)return notice('Nur in der App','Skins kannst du in der iPhone-App von Städte-Duell kaufen.');
   try{
     await IAP.purchaseProduct({productIdentifier:PID(id),productType:'inapp',quantity:1});
     await syncOwned();if(profile.owned.includes(id))profile.equip=id;save();renderShop();makeBuild();
-  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+  }catch(e){if(!cancelled(e))buyFail(e)}
 }
 async function buyBanner(){
   if(!IAP)return notice('Nur in der App','Das Stadt-Banner kannst du in der iPhone-App von Städte-Duell kaufen.');
   try{
     await IAP.purchaseProduct({productIdentifier:BANNER_ID,productType:'inapp',quantity:1});
     await syncOwned();profile.bannerOn=true;save();drawBG();renderShop();if(profile.banner){toast('Stadt-Banner freigeschaltet');snd('ding')}
-  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+  }catch(e){if(!cancelled(e))buyFail(e)}
 }
 async function buyPass(){
   if(!IAP)return notice('Nur in der App','Den Saison-Pass gibt es in der iPhone-App von Städte-Duell.');
   try{
     await IAP.purchaseProduct({productIdentifier:PASS_ID,productType:'subs',quantity:1});
     await syncOwned();renderPass();renderShop();renderMenu();renderTable();
-  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+  }catch(e){if(!cancelled(e))buyFail(e)}
 }
 async function restore(){
   if(!IAP)return notice('Nur in der App','Käufe lassen sich in der iPhone-App wiederherstellen.');
@@ -1618,7 +1619,7 @@ async function buyGems(id){
   try{
     await IAP.purchaseProduct({productIdentifier:GID(id),productType:'inapp',quantity:1});
     profile.gems+=p.n;save();renderHeader();renderKisten();toast('💎 '+fmt(p.n)+' Juwelen gutgeschrieben');snd('ding');
-  }catch(e){if(!cancelled(e))notice('Kauf nicht abgeschlossen','Bitte versuche es später noch einmal.')}
+  }catch(e){if(!cancelled(e))buyFail(e)}
 }
 document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=restore);
 $('#manageSub').onclick=()=>{if(IAP)IAP.manageSubscriptions().catch(()=>{});else notice('Nur in der App','Dein Abo verwaltest du in der iPhone-App oder in den Einstellungen deines Apple-Kontos.')};
@@ -1981,7 +1982,7 @@ async function kcInit(fresh){
     toast('Spielstand wiederhergestellt · 💎 '+fmt(profile.gems));
   }else kcSave();
 }
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()))window.__sd={get g(){return g},get p(){return profile},save,renderKisten,renderSeason,renderHeader,addXP,openChest,update,begin,BOSSES,drawTower,drawFig,jersey,skinOf,drawChest,TOWERS,JER,presEmblem,drawBG,drawBanner,renderShop,CITIES};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()))window.__sd={get g(){return g},get p(){return profile},save,renderKisten,renderSeason,renderHeader,addXP,openChest,update,begin,BOSSES,drawTower,drawFig,jersey,skinOf,drawChest,TOWERS,JER,presEmblem,drawBG,drawBanner,renderShop,CITIES,get ov(){return ov},ovTap,startWave,buildAt:(x,y,ty)=>{sel={k:'tile',x,y};buildTower(ty);sel=null},upAt:tw=>{sel={k:'tower',tw};upgrade();sel=null;hidePop()}};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({profile}));
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
